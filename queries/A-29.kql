@@ -1,0 +1,8 @@
+// A-29  Implant launches on lk-pg01
+// Result: Which launches produced a running implant.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-23 01:46) .. datetime(2026-10-23 02:26)) and Computer == "lk-pg01" and EventID == 1
+| where Image startswith "/tmp/" or CommandLine startswith "scp -t /tmp/.pg" or CommandLine startswith "chmod +x /tmp/.pg" or CommandLine startswith "nohup /tmp/"
+| project UTC = format_datetime(OriginalTime, "MM-dd HH:mm:ss.fff"), User, PID = ProcessId, Image, CommandLine

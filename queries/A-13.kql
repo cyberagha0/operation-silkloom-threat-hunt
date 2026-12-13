@@ -1,0 +1,11 @@
+// A-13  Name-based parent view (the first, wrong approach)
+// Result: Five 499s, but only shell #1 shows because shell #2 lost its parent name.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSyslog_CL | where OriginalTime between (datetime(2026-10-22 22:00) .. datetime(2026-10-23 04:00))
+        | where SyslogMessage startswith "nginx: 45.207.216.55" and SyslogMessage has "customMCP" and SyslogMessage has "\" 499 "
+        | project UTC = format_datetime(OriginalTime, "MM-dd HH:mm:ss"), Src = "nginx 499", Detail = "POST /api/v1/node-load-method/customMCP"),
+      (LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-22 22:00) .. datetime(2026-10-23 04:00))
+        | where Computer == "lk-flow01" and EventID == 1 and ParentImage == "/usr/bin/node"
+        | project UTC = format_datetime(OriginalTime, "MM-dd HH:mm:ss"), Src = "node child (shell)", Detail = strcat("sh -i | ", extract(@"(nc \S+ \d+)", 1, CommandLine)))
+| order by UTC asc

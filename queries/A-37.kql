@@ -1,0 +1,13 @@
+// A-37  Every storage caller for the week
+// Result: Only the attacker uses the account key; reads and listings only.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldStorageBlob_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| extend Caller = tostring(split(CallerIpAddress, ":")[0]), Container = tostring(split(ObjectKey, "/")[2]),
+         Blob = strcat_array(array_slice(split(ObjectKey, "/"), 3, 20), "/"),
+         Client = case(UserAgentHeader has "logic-apps", "Logic App (reporting)", UserAgentHeader has "curl", "curl (doc fetcher)",
+                        UserAgentHeader has "SRP", "Azure platform", UserAgentHeader has "kali", "Python SDK on Kali", UserAgentHeader)
+| extend Caller = iff(Caller startswith "192.168.", "192.168.x.x (in-region)", Caller)
+| summarize Requests = count(), BlobsDownloaded = dcountif(Blob, OperationName == "GetBlob"), First = min(OriginalTime), Last = max(OriginalTime)
+    by Caller, Client, AuthenticationType, Container

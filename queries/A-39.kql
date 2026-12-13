@@ -1,0 +1,12 @@
+// A-39  Which key signs each client
+// Result: Every client traces back to the same key1 hash.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldStorageBlob_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| extend Client = case(UserAgentHeader has "logic-apps", "Logic App (reporting)", UserAgentHeader has "curl", "Doc fetcher (curl)",
+                        UserAgentHeader has "kali", "ATTACKER (Kali SDK)", UserAgentHeader has "SRP", "Azure platform", UserAgentHeader)
+| extend SigningKey = extract(@"^(\w+-?\d)\(", 1, AuthenticationHash),
+         KeyHash = substring(extract(@"^\w+-?\d\(([0-9A-F]+)\)", 1, AuthenticationHash), 0, 12),
+         SasSig = substring(extract(@"SasSignature\(([0-9A-F]+)\)", 1, AuthenticationHash), 0, 12)
+| summarize Requests = count() by Client, AuthenticationType, SigningKey, KeyHash, SasSig

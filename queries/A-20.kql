@@ -1,0 +1,11 @@
+// A-20  The credential-table query paired across hosts
+// Result: Matched on source port 58564.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldPostgres_CL | where OriginalTime between (datetime(2026-10-22 23:09:08) .. datetime(2026-10-22 23:09:09)) and Pid == "617656"
+        | project UTC = substring(RawData, 11, 12), Host = "lk-pg01", Src = "postgres", Detail = substring(RawData, 24, 110)),
+      (LarkfieldSysmonNetwork_CL | where OriginalTime between (datetime(2026-10-22 23:09:08) .. datetime(2026-10-22 23:09:09))
+        | where Computer == "lk-flow01" and tostring(DestinationPort) == "5432"
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Host = "lk-flow01", Src = "EID3",
+                   Detail = strcat(User, " ", Image, " pid ", ProcessId, " :", SourcePort, " -> 10.8.0.20:5432"))
+| order by UTC asc

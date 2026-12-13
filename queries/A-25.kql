@@ -1,0 +1,9 @@
+// A-25  Beacon gap distribution: two groups near 25 s and 35 s, 85 sub-second double connects
+// Result: beacon gaps cluster at 23 to 25 s and 34 to 36 s, plus 85 sub-second double connects.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonNetwork_CL
+| where OriginalTime between (datetime(2026-10-23) .. datetime(2026-10-26)) and Computer == "lk-flow01" and ProcessId == "522978" and DestinationIp == "193.29.13.179"
+| order by OriginalTime asc
+| extend gap = datetime_diff('millisecond', OriginalTime, prev(OriginalTime)) / 1000.0 | where isnotnull(gap)
+| summarize n = count() by sec = toint(floor(gap, 1.0)) | where n > 5 | order by sec asc

@@ -1,0 +1,8 @@
+// A-4  Run Command scripts and the postgres checks on both hosts
+// Result: Run Command scripts and the postgres checks behind the alerts.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-22 21:17) .. datetime(2026-10-22 21:19)) and EventID == 1
+| where CommandLine startswith "/bin/sh /var/lib/waagent/run-command/download/" or CommandLine startswith "su - postgres -c"
+| project UTC = format_datetime(OriginalTime, "HH:mm:ss"), Computer, User, Cmd = substring(CommandLine, 0, 100)

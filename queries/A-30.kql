@@ -1,0 +1,13 @@
+// A-30  Connections to port 1234 on both hosts
+// Result: Paired on source port 35434 at 02:25:46.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSysmonNetwork_CL | where OriginalTime between (datetime(2026-10-23 01:50) .. datetime(2026-10-23 02:30))
+        | where Computer == "lk-flow01" and tostring(DestinationPort) == "1234"
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Host = Computer, PID = ProcessId, Image, Initiated, SrcPort = SourcePort,
+                   Dest = strcat("10.8.0.10:", DestinationPort)),
+      (LarkfieldSysmonNetwork_CL | where OriginalTime between (datetime(2026-10-23 01:50) .. datetime(2026-10-23 02:30))
+        | where Computer == "lk-pg01" and tostring(DestinationPort) == "1234"
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Host = Computer, PID = ProcessId, Image, Initiated, SrcPort = SourcePort,
+                   Dest = strcat(DestinationIp, ":", DestinationPort))
+| order by UTC asc

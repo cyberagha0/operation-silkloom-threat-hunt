@@ -1,0 +1,7 @@
+// A-23  Every lk-flow01 process that talked to 193.29.13.179
+// Result: Two implant PIDs on 4443, the shells on 9001, and the guest agent's single pair.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonNetwork_CL
+| where OriginalTime between (datetime(2026-10-22 21:00) .. datetime(2026-10-26)) and Computer == "lk-flow01" and DestinationIp == "193.29.13.179"
+| summarize Connections = count(), First = min(OriginalTime), Last = max(OriginalTime) by PID = ProcessId, Image, User, Port = tostring(DestinationPort)

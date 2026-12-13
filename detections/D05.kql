@@ -1,0 +1,9 @@
+// D5. sudo to root running an interpreter. Tested: 5 of 5 (one denied), 0 false alarms. False positives: Admins using sudo node or python.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+LarkfieldSyslog_CL
+| where ProcessName =~ "sudo" and SyslogMessage has "COMMAND="
+| extend Who = extract(@"^\s*(\S+) :", 1, SyslogMessage), Cmd = extract(@"COMMAND=(.*)$", 1, SyslogMessage),
+         Denied = SyslogMessage has "not allowed"
+| where Cmd matches regex @"^/usr/bin/(node|python3?|perl|ruby|php)\b"
+| project OriginalTime, Computer, Who, Denied, Cmd

@@ -1,0 +1,7 @@
+// A-28  The 22:00 probe of lk-pg01's SSH port
+// Result: 45.207.216.55 sends HTTP to the SSH port at 22:00:06.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-22 21:59) .. datetime(2026-10-22 22:01)) and Computer == "lk-pg01" and ProcessName =~ "sshd"
+| project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Computer, SyslogMessage

@@ -1,0 +1,12 @@
+// A-7  What really wrote to .ssh at 02:14:01 (PW-LARK-0006)
+// Result: ssh, a child of scp, creates known_hosts at 02:14:01.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSysmonProcess_CL
+  | where OriginalTime between (datetime(2026-10-23 02:13:58) .. datetime(2026-10-23 02:14:02)) and Computer == "lk-pg01" and EventID == 1
+  | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), EID = "1", User, ProcessId, ParentProcessId, Detail = substring(CommandLine, 0, 110)),
+ (LarkfieldSysmonFile_CL
+  | where OriginalTime between (datetime(2026-10-23 02:14:00) .. datetime(2026-10-23 02:14:02)) and Computer == "lk-pg01"
+  | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), EID = tostring(EventID), User, ProcessId, ParentProcessId = "",
+            Detail = strcat(Image, " -> ", TargetFilename))
+| order by UTC asc

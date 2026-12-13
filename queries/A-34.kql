@@ -1,0 +1,12 @@
+// A-34  Reads of caldermoor.env and the storage requests after them
+// Result: lkadmin's cat at 23:03, the sudo and root rows of the 01:56 read, and the 57 storage requests.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-22 23:00) .. datetime(2026-10-23 01:58))
+        | where Computer == "lk-flow01" and EventID == 1 and CommandLine has "caldermoor.env"
+        | project UTC = format_datetime(OriginalTime, "MM-dd HH:mm:ss.fff"), Src = "EID1 read", User, Detail = CommandLine),
+      (LarkfieldStorageBlob_CL | where OriginalTime between (datetime(2026-10-23 01:57) .. datetime(2026-10-23 01:59)) and CallerIpAddress has "45.207.216.55"
+        | summarize First = min(OriginalTime), Last = max(OriginalTime), Calls = count() by AuthenticationType
+        | project UTC = format_datetime(First, "MM-dd HH:mm:ss.fff"), Src = "Storage", User = "45.207.216.55",
+                   Detail = strcat(Calls, " calls, auth=", AuthenticationType, ", until ", format_datetime(Last, "HH:mm:ss")))
+| order by UTC asc

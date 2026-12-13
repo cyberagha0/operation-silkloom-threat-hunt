@@ -1,0 +1,10 @@
+// A-27  SSH on lk-pg01
+// Result: deploy key logins from 10.8.0.10, 01:35 to 02:19.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) and Computer == "lk-pg01" and ProcessName =~ "sshd"
+| where SyslogMessage has "Accepted" or SyslogMessage has "45.207.216.55"
+| extend Account = extract(@"for (\S+) from", 1, SyslogMessage), SourceIP = extract(@"from (\S+) port", 1, SyslogMessage),
+          Method = extract(@"Accepted (\S+)", 1, SyslogMessage)
+| summarize Events = count(), First = min(OriginalTime), Last = max(OriginalTime), Sample = take_any(substring(SyslogMessage, 0, 90)) by Account, SourceIP, Method

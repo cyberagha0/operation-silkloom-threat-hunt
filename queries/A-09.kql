@@ -1,0 +1,8 @@
+// A-9  One takeover cycle in full
+// Result: Forgot, reset and login in 0.23 s, then a CustomMCP call that is still refused (401).
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-22 22:33:09) .. datetime(2026-10-22 22:33:11)) and SyslogMessage startswith "nginx: 45.207.216.55"
+| parse SyslogMessage with "nginx: " ip " " * " " * " [" * "] \"" method " " path " " * "\" " status:int " " bytes:long " \"" * "\" \"" ua "\"" *
+| project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), ip, method, path, status, bytes, ua

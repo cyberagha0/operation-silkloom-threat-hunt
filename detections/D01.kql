@@ -1,0 +1,10 @@
+// D1. Flowise process starts a shell (parent matched by PID). Tested: Both shells, 0 false alarms. False positives: Legitimate plugins that shell out.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+let flowise = LarkfieldSysmonProcess_CL
+| where EventID == 1 and CommandLine == "node /usr/bin/flowise start"
+| distinct Computer, FlowisePid = ProcessId;
+LarkfieldSysmonProcess_CL
+| where EventID == 1 and Image has_any ("/sh","/dash","/bash","python","perl","/nc","node")
+| join kind=inner flowise on Computer, $left.ParentProcessId == $right.FlowisePid
+| project OriginalTime, Computer, User, ProcessId, ParentProcessId, ParentImage, CommandLine

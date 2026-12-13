@@ -1,0 +1,8 @@
+// A-6  The file-delete event itself
+// Result: rm deletes /var/log/sysstat/sa14 at 00:07:04.390.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonFile_CL
+| where OriginalTime between (datetime(2026-10-23 00:00) .. datetime(2026-10-23 00:30))
+| where Computer == "lk-pg01" and EventID == 23 and TargetFilename has "/var/log"
+| project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), ProcessId, Image, TargetFilename

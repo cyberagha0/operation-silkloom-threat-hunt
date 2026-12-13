@@ -1,0 +1,9 @@
+// A-3  Every Run Command start that night, including the two Flowise restarts
+// Result: six Run Command starts by it.admin@larkfield.local from 51.140.214.67, five on lk-flow01 and one on lk-pg01 (UTC).
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldAzureActivity_CL
+| where OriginalTime between (datetime(2026-10-22 21:00) .. datetime(2026-10-23 04:00))
+| where ActivityStatusValue == "Start" and OperationNameValue has "RUNCOMMAND"
+| project UTC = format_datetime(OriginalTime, "yyyy-MM-dd HH:mm:ss"), Caller, CallerIpAddress, VM = tostring(split(ResourceId, "/")[-1])
+| order by UTC asc

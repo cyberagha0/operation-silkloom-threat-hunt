@@ -1,0 +1,13 @@
+// D4. Regular beacon to one outside address. Tested: 48 hours flagged from 03:00, 0 false alarms. False positives: Busy interactive hours break regularity.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+LarkfieldSysmonNetwork_CL
+| where Initiated == "true" and not(ipv4_is_private(DestinationIp))
+| where DestinationIp !startswith "169.254." and DestinationIp !startswith "127." and DestinationIp !has ":"
+| order by Computer, ProcessId, DestinationIp, OriginalTime asc
+| extend gap = iff(prev(Computer) == Computer and prev(ProcessId) == ProcessId and prev(DestinationIp) == DestinationIp,
+                   datetime_diff('millisecond', OriginalTime, prev(OriginalTime)) / 1000.0, real(null))
+| where isnull(gap) or gap >= 1
+| summarize Conns = count(), P10 = percentile(gap, 10), P50 = percentile(gap, 50), P90 = percentile(gap, 90)
+    by Computer, ProcessId, Image, DestinationIp, DestinationPort = tostring(DestinationPort), Hour = bin(OriginalTime, 1h)
+| where Conns >= 30 and (P90 - P10) / P50 < 0.6

@@ -1,0 +1,12 @@
+// A-22  SFTP upload and launch of the implant
+// Result: The second SFTP session writes /tmp/flowise-healthcheck; it runs at 01:28:17.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-23 01:26) .. datetime(2026-10-23 01:28:18))
+        | where Computer == "lk-flow01" and EventID == 1 and (CommandLine has "sftp-server" or Image == "/tmp/flowise-healthcheck")
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = "EID1 process", User, PID = ProcessId, Detail = CommandLine),
+      (LarkfieldSysmonFile_CL | where OriginalTime between (datetime(2026-10-23 01:26) .. datetime(2026-10-23 01:28))
+        | where Computer == "lk-flow01" and TargetFilename == "/tmp/flowise-healthcheck"
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = strcat("EID", EventID, " file"), User, PID = ProcessId,
+                   Detail = strcat(Image, " -> ", TargetFilename))
+| order by UTC asc

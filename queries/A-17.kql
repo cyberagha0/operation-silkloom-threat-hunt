@@ -1,0 +1,11 @@
+// A-17  sudo for node as root, and the NODE_PATH refusal
+// Result: sudo allows node as root; the NODE_PATH retry is refused.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSyslog_CL | where OriginalTime between (datetime(2026-10-22 23:06:48) .. datetime(2026-10-22 23:07:18))
+        | where Computer == "lk-flow01" and ProcessName =~ "sudo" and SyslogMessage has_any ("COMMAND=", "not allowed")
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = "sudo log", User = "", Detail = substring(SyslogMessage, 0, 120)),
+      (LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-22 23:06:48) .. datetime(2026-10-22 23:07:18))
+        | where Computer == "lk-flow01" and EventID == 1 and CommandLine has "decrypt.js"
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = "EID1", User, Detail = CommandLine)
+| order by UTC asc

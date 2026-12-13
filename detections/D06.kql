@@ -1,0 +1,9 @@
+// D6. Storage account key used from a public address. Tested: 57 of 57, 0 false alarms. False positives: Emergency admin use from a public IP.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+LarkfieldStorageBlob_CL
+| where AuthenticationType == "AccountKey"
+| extend Caller = tostring(split(CallerIpAddress, ":")[0])
+| where not(ipv4_is_private(Caller))
+| summarize Requests = count(), First = min(OriginalTime), Last = max(OriginalTime), Ops = make_set(OperationName)
+    by Caller, UserAgentHeader, AccountName

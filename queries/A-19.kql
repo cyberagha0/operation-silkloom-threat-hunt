@@ -1,0 +1,12 @@
+// A-19  The search for pg and the root connection to 5432
+// Result: find pg, the successful root run, and its connection to 10.8.0.20:5432.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-22 23:07:15) .. datetime(2026-10-22 23:09:10))
+        | where Computer == "lk-flow01" and EventID == 1 and CommandLine has_any ("decrypt.js", "-name pg")
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = "EID1 process", User, PID = ProcessId, Detail = CommandLine),
+      (LarkfieldSysmonNetwork_CL | where OriginalTime between (datetime(2026-10-22 23:09:08) .. datetime(2026-10-22 23:09:10))
+        | where Computer == "lk-flow01" and tostring(DestinationPort) == "5432"
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = "EID3 network", User, PID = tostring(ProcessId),
+                   Detail = strcat(Image, " -> ", DestinationIp, ":", DestinationPort))
+| order by UTC asc

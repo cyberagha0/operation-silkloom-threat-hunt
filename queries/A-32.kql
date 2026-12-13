@@ -1,0 +1,10 @@
+// A-32  app_reader authentication by access-rule line
+// Result: Two refusals, then successes on line 8 (lk-flow01) and line 9 (localhost).
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldPostgres_CL
+| where OriginalTime between (datetime(2026-10-22 22:50) .. datetime(2026-10-23 02:30))
+| where RawData has "app_reader" and (RawData has "FATAL" or RawData has "connection authenticated")
+| extend UTC = substring(RawData, 0, 23), Result = iff(RawData has "FATAL", "REFUSED", "AUTHENTICATED"),
+         HbaLine = extract(@"pg_hba\.conf:(\d+)", 1, RawData)
+| project UTC, Pid, Result, HbaLine

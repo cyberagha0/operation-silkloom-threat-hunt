@@ -1,0 +1,8 @@
+// A-31  The CSV file creation
+// Result: psql creates /tmp/.pg_cache.csv at 01:33:46.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonFile_CL
+| where OriginalTime between (datetime(2026-10-23 01:33:20) .. datetime(2026-10-23 01:33:50))
+| where Computer == "lk-flow01" and TargetFilename startswith "/tmp/.pg_cache"
+| project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = strcat("EID", EventID, " lk-flow01"), Detail = strcat(Image, " -> ", TargetFilename)

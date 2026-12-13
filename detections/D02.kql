@@ -1,0 +1,14 @@
+// D2. Reset-token takeover chain. Tested: All 12 cycles from one address, 0 false alarms. False positives: Test suites that reset passwords.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+let n = LarkfieldSyslog_CL
+| where SyslogMessage startswith "nginx:"
+| parse SyslogMessage with "nginx: " ip " " * "\"" method " " path " " * "\" " status:int " " *
+| extend step = case(path has "forgot-password" and status == 201, "forgot",
+                     path has "reset-password" and status == 201, "reset",
+                     path has "auth/login" and status == 200, "login", "")
+| where isnotempty(step);
+n | where step == "forgot" | project ip, t0 = OriginalTime
+| join kind=inner (n | where step == "reset" | project ip, t1 = OriginalTime) on ip | where t1 between (t0 .. t0 + 5s)
+| join kind=inner (n | where step == "login" | project ip, t2 = OriginalTime) on ip | where t2 between (t1 .. t1 + 5s)
+| summarize Cycles = dcount(t0), First = min(t0), Last = max(t0) by ip

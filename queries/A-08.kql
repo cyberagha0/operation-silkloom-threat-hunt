@@ -1,0 +1,10 @@
+// A-8  Successful reset steps per external address
+// Result: Only 45.207.216.55 completed the reset flow.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) and SyslogMessage startswith "nginx:"
+| parse SyslogMessage with "nginx: " ip " " * " " * " [" * "] \"" method " " path " " * "\" " status:int " " *
+| where not(ipv4_is_private(ip)) and path has_any ("forgot-password", "reset-password", "auth/login", "customMCP")
+| summarize ForgotOK = countif(path has "forgot-password" and status == 201), ResetOK = countif(path has "reset-password" and status == 201),
+            LoginOK = countif(path has "auth/login" and status == 200), Failed = countif(status >= 400) by ip

@@ -1,0 +1,10 @@
+// A-18  Every sudo command on lk-flow01 for the week; the one line holding the flowise_admin password in clear text is withheld by the query itself
+// Result: six sudo lines on lk-flow01; the 02:28:18 line is withheld because it holds the flowise_admin password.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) and Computer == "lk-flow01" and ProcessName =~ "sudo"
+| where SyslogMessage has_any ("COMMAND=", "not allowed", "could not identify")
+| extend Message = iff(SyslogMessage has "Pool(", "[line withheld: contains the flowise_admin password in clear text]", substring(SyslogMessage, 0, 140))
+| project UTC = format_datetime(OriginalTime, "yyyy-MM-dd HH:mm:ss"), Message
+| order by UTC asc

@@ -1,0 +1,9 @@
+// A-16  Flowise's environment read for secrets
+// Result: Process 513067 is Flowise; cat, tr and grep run in the same millisecond.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonProcess_CL
+| where Computer == "lk-flow01" and EventID == 1
+| where (OriginalTime between (datetime(2026-10-22 22:46:48) .. datetime(2026-10-22 22:46:49)) and ProcessId == "513067" and Image == "/usr/bin/node")
+     or OriginalTime between (datetime(2026-10-22 22:58:03) .. datetime(2026-10-22 22:58:05))
+| project UTC = format_datetime(OriginalTime, "MM-dd HH:mm:ss.fff"), PID = ProcessId, User, Image, CommandLine

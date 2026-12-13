@@ -1,0 +1,8 @@
+// A-15  The Python upgrade to an interactive bash
+// Result: The one-liner and the bash it starts. / Static decode (From Base64, Zlib Inflate): the shell setting and message types.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-22 22:52:40) .. datetime(2026-10-22 22:52:45)) and Computer == "lk-flow01" and EventID == 1
+| where CommandLine has "b64decode" or CommandLine == "/usr/bin/bash -i"
+| project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), PID = ProcessId, PPID = ParentProcessId, Image, CommandLine

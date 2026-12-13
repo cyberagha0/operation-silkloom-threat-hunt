@@ -1,0 +1,7 @@
+// A-2  Azure activity behind them
+// Result: it.admin starts Run Command on both hosts. The grid's 5:17 PM EDT is 21:17 UTC.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldAzureActivity_CL
+| where OriginalTime between (datetime(2026-10-22 21:00) .. datetime(2026-10-22 21:35))
+| project OriginalTime, Caller, CallerIpAddress, OperationNameValue, ActivityStatusValue, ResourceId, CorrelationId

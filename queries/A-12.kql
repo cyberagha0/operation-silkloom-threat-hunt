@@ -1,0 +1,8 @@
+// A-12  CustomMCP results per caller for the week
+// Result: Only 401 or 499 for every caller.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) and SyslogMessage has "node-load-method/customMCP"
+| parse SyslogMessage with "nginx: " ip " " * "\" " status:int " " bytes:long " " *
+| summarize Calls = count(), Got401 = countif(status == 401), Other = countif(status != 401), OtherCodes = make_set_if(status, status != 401) by ip

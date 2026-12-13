@@ -1,0 +1,10 @@
+// A-10  Which account Flowise looked up during the resets (36 lookups of d.okafor, 22:33:09 to 22:47:31)
+// Result: d.okafor looked up 36 times on one day, 22:33:09 to 22:47:31; s.whitlock 16 times across 6 days of normal use.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldPostgres_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where RawData has "parameters:" and RawData has "@larkfield.local"
+| extend Account = extract(@"= '([^']+@larkfield\.local)'", 1, RawData)
+| where isnotempty(Account)
+| summarize Lookups = count(), FirstUTC = format_datetime(min(OriginalTime), "yyyy-MM-dd HH:mm:ss"), LastUTC = format_datetime(max(OriginalTime), "yyyy-MM-dd HH:mm:ss"), Days = dcount(bin(OriginalTime, 1d)) by Account

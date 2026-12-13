@@ -1,0 +1,8 @@
+// A-5  The sysstat chain behind PW-LARK-0009
+// Result: sa2 to find to xargs to rm, deleting /var/log/sysstat/sa14 at 00:07:04.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-23 00:07:00) .. datetime(2026-10-23 00:07:05))
+| where Computer == "lk-pg01" and EventID == 1 and CommandLine has_any ("sa2", "find /var/log/sysstat", "xargs rm", "rm -f")
+| project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), ProcessId, ParentProcessId, User, CommandLine

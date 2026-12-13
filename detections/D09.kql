@@ -1,0 +1,8 @@
+// D9. /tmp program accepting inbound connections. Tested: The relay on port 1234, 0 false alarms. False positives: None expected.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+LarkfieldSysmonNetwork_CL
+| where Initiated == "false" and tostring(SourcePort) != "0"
+| where Image startswith "/tmp/" or Image startswith "/var/tmp/" or Image startswith "/dev/shm/"
+| summarize Accepts = count(), First = min(OriginalTime), Peers = make_set(SourceIp)
+    by Computer, ProcessId, Image, LocalPort = tostring(DestinationPort)

@@ -1,0 +1,10 @@
+// A-11  The exploit request against shell #1
+// Result: node starts the shell at 22:52:39; nc connects; nginx logs 499 at 22:52:49.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSyslog_CL | where OriginalTime between (datetime(2026-10-22 22:52:40) .. datetime(2026-10-22 22:52:50)) and SyslogMessage has "customMCP"
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = "nginx", Detail = substring(SyslogMessage, 7, 110)),
+      (LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-22 22:52:39) .. datetime(2026-10-22 22:52:40))
+        | where Computer == "lk-flow01" and EventID == 1 and (ParentImage == "/usr/bin/node" or Image == "/usr/bin/nc.openbsd")
+        | project UTC = format_datetime(OriginalTime, "HH:mm:ss.fff"), Src = "sysmon", Detail = strcat(ParentImage, " -> ", substring(CommandLine, 0, 90)))
+| order by UTC asc

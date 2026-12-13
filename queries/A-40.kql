@@ -1,0 +1,9 @@
+// A-40  The document checker's own runs: root, curl, output to /dev/null, every day
+// Result: 901 GetBlob runs to /dev/null and 13 listings, all as root, on 8 days (times shown in UTC).
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSysmonProcess_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) and Computer == "lk-flow01" and EventID == 1
+| where Image == "/usr/bin/curl" and CommandLine has "caldermoordocs"
+| extend Op = iff(CommandLine has "comp=list", "ListBlobs", "GetBlob"), WritesTo = coalesce(extract(@"-o (\S+)", 1, CommandLine), "no -o (stdout)")
+| summarize Runs = count(), Days = dcount(startofday(OriginalTime)), First = format_datetime(min(OriginalTime), "MM-dd HH:mm"), Last = format_datetime(max(OriginalTime), "MM-dd HH:mm"), Users = make_set(User) by Op, WritesTo

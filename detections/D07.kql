@@ -1,0 +1,12 @@
+// D7. Database login from a new remote source. Tested: 5 remote app_reader logins, 0 false alarms. False positives: Misses local logins on lk-pg01.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+let recv = LarkfieldPostgres_CL | where RawData has "connection received"
+| extend client = extract(@"host=(\S+)", 1, RawData) | project Pid, client;
+let auth = LarkfieldPostgres_CL | where RawData has "connection authenticated"
+| extend role = extract('identity="([^"]+)"', 1, RawData), hba = extract(@"pg_hba\.conf:(\d+)", 1, RawData)
+| project OriginalTime, role, hba, Pid
+| join kind=leftouter recv on Pid
+| where isnotempty(client) and client !in ("[local]", "127.0.0.1", "::1");
+auth | join kind=leftouter (auth | summarize FirstSeen = min(OriginalTime) by role, hba) on role, hba
+| where FirstSeen > ago(3d) and OriginalTime < FirstSeen + 1h   // replay used: FirstSeen > start + 3d

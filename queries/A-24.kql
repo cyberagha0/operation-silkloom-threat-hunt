@@ -1,0 +1,13 @@
+// A-24  Beacon statistics for the relaunched implant
+// Result: 5,904 connections, mean 29.63 s, median 25.5 s.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+let c = LarkfieldSysmonNetwork_CL
+| where OriginalTime between (datetime(2026-10-23) .. datetime(2026-10-26)) and Computer == "lk-flow01" and ProcessId == "522978"
+| where DestinationIp == "193.29.13.179" and tostring(DestinationPort) == "4443";
+let g = c | order by OriginalTime asc | extend Gap = datetime_diff('millisecond', OriginalTime, prev(OriginalTime)) / 1000.0
+| where isnotnull(Gap) | summarize MedianGap = round(percentile(Gap, 50), 1), P90Gap = round(percentile(Gap, 90), 1), MaxGap = max(Gap);
+c | summarize Connections = count(), First = min(OriginalTime), Last = max(OriginalTime)
+| extend SpanSec = round(datetime_diff('millisecond', Last, First) / 1000.0, 1)
+| extend AvgSec = round(SpanSec / (Connections - 1), 2)
+| extend k = 1 | join kind=inner (g | extend k = 1) on k | project-away k, k1

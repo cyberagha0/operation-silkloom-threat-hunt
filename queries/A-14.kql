@@ -1,0 +1,14 @@
+// A-14  PID-based view: both Flowise processes and both shells
+// Result: Both shells and both connections to port 9001.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+union (LarkfieldSysmonNetwork_CL | where OriginalTime between (datetime(2026-10-22 22:00) .. datetime(2026-10-23 04:00))
+        | where DestinationIp == "193.29.13.179" and tostring(DestinationPort) == "9001"
+        | project UTC = format_datetime(OriginalTime, "MM-dd HH:mm:ss.fff"), Src = "EID3 connect", PID = tostring(ProcessId), PPID = "",
+                   Detail = strcat(Image, " :", SourcePort, " -> 193.29.13.179:9001")),
+      (LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-22 22:00) .. datetime(2026-10-23 04:00))
+        | where Computer == "lk-flow01" and EventID == 1
+        | where CommandLine startswith "/bin/sh -c rm /tmp/f" or CommandLine == "node /usr/bin/flowise start"
+        | project UTC = format_datetime(OriginalTime, "MM-dd HH:mm:ss.fff"), Src = "EID1 process", PID = tostring(ProcessId),
+                   PPID = tostring(ParentProcessId), Detail = iff(CommandLine has "mkfifo", "sh -c ... mkfifo ... nc 193.29.13.179 9001", CommandLine))
+| order by UTC asc

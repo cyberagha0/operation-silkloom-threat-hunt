@@ -1,0 +1,9 @@
+// A-26  Defender's Sliver alerts and their scan start times
+// Result: three Sliver alerts, each raised 1.5 to 4.5 minutes after its scan started.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSecurityAlert_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where AlertName has "Sliver"
+| project AlertUTC = format_datetime(OriginalTime, "yyyy-MM-dd HH:mm:ss"), ScanStartUTC = format_datetime(todatetime(StartTime), "yyyy-MM-dd HH:mm:ss"), CompromisedEntity, AlertName
+| order by AlertUTC asc

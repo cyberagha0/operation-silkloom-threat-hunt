@@ -1,0 +1,8 @@
+// A-33  Which host each rule line is
+// Result: Line 8 is 10.8.0.10; line 9 is the database server itself.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldPostgres_CL
+| where OriginalTime between (datetime(2026-10-22 22:50) .. datetime(2026-10-23 02:30))
+| where Pid in ("622824", "625708") and RawData has "connection received"
+| project Pid, RawData

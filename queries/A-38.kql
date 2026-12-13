@@ -1,0 +1,11 @@
+// A-38  Attacker files against document-checker files
+// Result: 55, 55, 55 in both, 0 attacker-only.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+let attacker = LarkfieldStorageBlob_CL | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where CallerIpAddress has "45.207.216.55" and OperationName == "GetBlob" | distinct ObjectKey;
+let fetcher = LarkfieldStorageBlob_CL | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26))
+| where CallerIpAddress has "10.8.0.10" and OperationName == "GetBlob" | distinct ObjectKey;
+print AttackerBlobs = toscalar(attacker | count), FetcherBlobs = toscalar(fetcher | count),
+      InBoth = toscalar(attacker | join kind=inner fetcher on ObjectKey | count),
+      AttackerOnly = toscalar(attacker | join kind=leftanti fetcher on ObjectKey | count)

@@ -1,0 +1,10 @@
+// A-21  SSH logins on lk-flow01 by key
+// Result: The attacker's key: five logins from 45.207.216.55.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSyslog_CL
+| where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) and Computer == "lk-flow01" and ProcessName =~ "sshd" and SyslogMessage has "Accepted"
+| extend Account = extract(@"for (\S+) from", 1, SyslogMessage), SourceIP = extract(@"from (\S+) port", 1, SyslogMessage),
+         Fingerprint = extract(@"(SHA256:\S+)", 1, SyslogMessage)
+| summarize Logins = count(), First = format_datetime(min(OriginalTime), "MM-dd HH:mm:ss"), Last = format_datetime(max(OriginalTime), "MM-dd HH:mm:ss")
+    by Account, SourceIP, Fingerprint

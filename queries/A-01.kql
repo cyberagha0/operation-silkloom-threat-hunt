@@ -1,0 +1,11 @@
+// A-1  The six PW-LARK alerts before any outside request
+// Result: PW-LARK alerts, 21:24 to 21:31.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+LarkfieldSecurityAlert_CL
+| where OriginalTime between (datetime(2026-10-22 21:24) .. datetime(2026-10-22 21:33))
+| where AlertName startswith "PW-LARK"
+| extend UTC = format_datetime(OriginalTime, "yyyy-MM-dd HH:mm:ss")
+| mv-apply e = todynamic(Entities) on (summarize Hosts = make_set_if(tostring(e.HostName), isnotempty(e.HostName)),
+           Accounts = make_set_if(tostring(e.Name), tostring(e.Type) == "account"))
+| project UTC, AlertName, Sev = AlertSeverity, Hosts, Accounts

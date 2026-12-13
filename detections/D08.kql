@@ -1,0 +1,9 @@
+// D8. crontab from keyboard, then a /tmp launch within 5 minutes. Tested: Both hosts, 0 false alarms. False positives: Admin scripts that pipe crontabs.
+// Scheduled analytic. To replay: add | where OriginalTime between (datetime(2026-10-18) .. datetime(2026-10-26)) after each table name.
+
+let ct = LarkfieldSysmonProcess_CL | where EventID == 1 and CommandLine == "crontab -" and User != "root"
+| project Computer, User, tCron = OriginalTime;
+LarkfieldSysmonProcess_CL
+| where EventID == 1 and (CommandLine startswith "nohup /tmp/" or Image startswith "/tmp/")
+| project Computer, User, tRun = OriginalTime, Run = CommandLine
+| join kind=inner ct on Computer, User | where tRun between (tCron .. tCron + 5m)

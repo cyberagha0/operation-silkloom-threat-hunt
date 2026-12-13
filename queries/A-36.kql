@@ -1,0 +1,10 @@
+// A-36  Time from the root read to the first external use of the key
+// Result: 81.818 seconds.
+// Workspace: LAW-HuntPractice. All times UTC (filter on OriginalTime).
+
+let read = toscalar(LarkfieldSysmonProcess_CL | where OriginalTime between (datetime(2026-10-23 01:50) .. datetime(2026-10-23 02:00))
+| where Computer == "lk-flow01" and EventID == 1 and User == "root" and CommandLine has "caldermoor.env" | summarize min(OriginalTime));
+let firstUse = toscalar(LarkfieldStorageBlob_CL | where OriginalTime between (datetime(2026-10-23 01:50) .. datetime(2026-10-23 02:00))
+| where AuthenticationType == "AccountKey" and CallerIpAddress has "45.207.216.55" | summarize min(OriginalTime));
+print RootRead_lkflow01 = format_datetime(read, "HH:mm:ss.fff"), FirstKeyUse_external = format_datetime(firstUse, "HH:mm:ss.fff"),
+      GapSeconds = datetime_diff('millisecond', firstUse, read) / 1000.0
